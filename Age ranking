@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# ===== 資料（每人一行：姓名 生日 手機）=====
+data=$(cat <<'EOF'
+王小明 1995-03-21 0912345678
+李小華 1988-11-05 0987654321
+陳大同 2000-07-10 0922333444
+陳大X 1970-02-28 0922333644
+李X華 1978-11-05 0987654321
+李華小 1987-11-05 0987654321
+EOF
+)
+
+current_year=$(date +%Y)
+current_md=$(date +%m%d)
+
+echo "$data" |
+awk -v cy="$current_year" -v cmd="$current_md" '
+{
+    name  = $1
+    birth = $2
+    phone = $3
+
+    split(birth, b, "-")
+    by = b[1]
+    bm = b[2]
+    bd = b[3]
+
+    age = cy - by
+
+    birthday_md = bm sprintf("%02d", bd)
+    if (birthday_md > cmd) {
+        age--
+    }
+
+    # 年紀 姓名 生日 手機（方便排序）
+    printf "%d %s %s %s\n", age, name, birth, phone
+}
+' |
+sort -k1,1nr |
+awk '
+{
+    printf "姓名:%s  出生:%s  年紀:%d  手機:%s\n", $2, $3, $1, $4
+}
+'
